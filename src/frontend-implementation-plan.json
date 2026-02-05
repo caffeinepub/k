@@ -1,0 +1,23 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Auto-redirect main page to external URL with loop guard",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Add an additive client-side redirect on App initial mount to navigate to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ while preventing redirect loops when already on the target URL/origin.",
+      "acceptanceCriteria": [
+        "When the app is opened on the main page, the browser navigates to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ automatically without user interaction.",
+        "The existing main page code (current App.tsx content/UI logic) remains in the codebase and is not removed; the redirect is implemented as an additive change (e.g., a mount effect/guard).",
+        "If the app is already running at https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ (same origin), no repeated redirect loop occurs (no rapid reloads)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Add a top-of-component mount effect (e.g., useEffect with empty deps) that redirects the browser to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ using window.location.replace (or equivalent) while keeping all existing UI/logic intact. Include a redirect-loop guard that skips redirect when window.location.origin already equals the target origin and/or when the current URL already matches the target URL (normalized for trailing slash)."
+        }
+      ]
+    }
+  ]
+}

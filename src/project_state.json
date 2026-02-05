@@ -1,0 +1,313 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "MYK is a React + Motoko Internet Computer (IC) dapp for cryptocurrency/asset analytics based on stored daily K-line close prices. The backend canister persists per-currency time series (timestamp -> close), coin supply metadata (total/circulating), and per-user self-selected coin lists with role-based access control (admin/user/guest) using Internet Identity. The frontend provides dashboards and multiple analysis pages: yield/return comparisons vs BTC/ETH, configurable and fixed-period gain rankings (including today/7-day and period max gain), market-cap rankings (including a stock-only subset), self-selected list management, DCA (daily $1000) investment stats, canister health/error UX, and an ICP donation flow via Oisy wallet. Data management UI can pull K-line data from Binance/Bitget for preview and can delete stored currency data (admin-only).",
+  "architectural_notes": [
+    "IC canister backend written in Motoko using OrderedMap for persistent storage of currency price series and metadata.",
+    "Role-based access control module: first registered principal becomes admin; others become users; anonymous callers are guests.",
+    "Frontend uses @tanstack/react-query as the primary data-fetching/cache layer; backend calls are wrapped in custom hooks.",
+    "Actor creation is identity-aware: an anonymous actor is used when not authenticated; authenticated actor initializes access control on creation.",
+    "Centralized retry strategy for backend queries with progressive exponential backoff and “temporary error” detection for canister restart/network scenarios.",
+    "Charts and visualizations are implemented with Recharts; most computations (gains, return rates, rankings, DCA) are derived on the client from cached all-currency data.",
+    "UI stack uses TailwindCSS (OKLCH tokens) and shadcn/ui-style components, with a custom 3D button styling system and dark chart theme.",
+    "Stable memory migration is implemented (self-selected map migrated from Text principal IDs to Principal keys).",
+    "Backend supports HTTP outcalls via an outcall helper module with response transform to strip headers.",
+    "Main page should perform an automatic client-side redirect to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ on load while keeping existing main page code intact."
+  ],
+  "known_issues": [
+    "DataManagementScreen can fetch K-line data from Binance/Bitget and preview it, but does not persist/sync fetched data back to the backend canister (no storeKLineData/storeCurrencyData call in the UI).",
+    "Several components use useMemo for side effects (e.g., updating parent state when supply data loads); this should be useEffect to avoid React semantic issues.",
+    "Backend self-selected lists use List.push without deduplication, allowing duplicates; removals are exact-text matches and may be case-sensitive depending on inputs.",
+    "Front-end frequently converts BigInt timestamps/prices to Number; extremely large timestamps or values could overflow/lose precision (though current epoch-second values are typically safe).",
+    "AccessControl.getUserRole traps for non-registered principals; authenticated flows rely on initializeAccessControl being called (frontend does this when creating an authenticated actor, but any missed call would break protected operations).",
+    "Hardcoded HTTP outcall cycle budget (231_000_000_000) may be insufficient or wasteful depending on network response sizes and IC pricing changes.",
+    "frontend/src/pages/GainRanking20251231ToTodayPage.tsx is present but empty (potential dead/unfinished route).",
+    "CanisterStatusIndicator uses string matching for error classification; message formats may vary across agents/SDK versions, risking false negatives/positives."
+  ],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "IF-1",
+      "title": "Backend K-line storage and retrieval API",
+      "synonyms": [
+        "priceStorage",
+        "currency time-series storage"
+      ],
+      "description": "Motoko canister stores per-currency daily close prices keyed by Unix timestamp (Nat seconds). Supports querying full series (getCurrencyData/getCurrencyAllPrices), querying within a date range (getKLineData), and fetching all stored currencies with their entries (getStoredCurrencies/getAllData).",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-2",
+      "title": "Role-based access control (admin/user/guest)",
+      "synonyms": [
+        "AccessControl",
+        "authorization"
+      ],
+      "description": "Backend enforces permissions on mutating operations via AccessControl. First principal to initialize becomes admin; subsequent principals become users. Anonymous callers are treated as guests. Includes role inspection (getCallerUserRole/isCallerAdmin) and admin role assignment (assignCallerUserRole).",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-3",
+      "title": "Admin-only currency data deletion",
+      "synonyms": [
+        "deleteCurrencyData"
+      ],
+      "description": "Backend exposes deleteCurrencyData(currency) for admins to remove all stored price data for a currency. Frontend provides delete UI with confirmation dialog and cache invalidation.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-4",
+      "title": "Coin supply metadata (total and circulating supply)",
+      "synonyms": [
+        "coinSupplyStorage",
+        "market cap inputs"
+      ],
+      "description": "Backend stores CoinInfo {totalSupply, circulatingSupply} per coin. Provides setValueByCoinName (user permission required), getCoinSupply, and getAllCoinSupplies. Frontend uses these to compute market caps and display rankings.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-5",
+      "title": "Per-user self-selected coin lists",
+      "synonyms": [
+        "favorites",
+        "watchlist",
+        "selfSelected"
+      ],
+      "description": "Backend stores a list of coin tickers per Principal. Users can addSelfSelected/removeSelfSelected and query their list via getSelfSelected. Includes public read-only query for any user’s list (getUserSelfSelected). Admins can query all users’ selections (getAllUsers). Frontend pages provide add/remove and star-toggle controls.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-6",
+      "title": "User profiles (save and query)",
+      "synonyms": [
+        "userProfiles"
+      ],
+      "description": "Backend supports saving and retrieving a simple user profile object (currently {name}). Access is restricted: users can read/write their own profile; admins can read others.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-7",
+      "title": "HTTP outcall utility module",
+      "synonyms": [
+        "http_request",
+        "outcall.mo"
+      ],
+      "description": "Backend helper for HTTP GET/POST outcalls via the IC management canister, with a transform function that strips response headers. Adds a User-Agent header and sets an Idempotency-Key for POST requests.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-8",
+      "title": "Stable migration for self-selected storage format",
+      "synonyms": [
+        "migration.mo"
+      ],
+      "description": "Canister includes a migration step converting an older selfSelectedMap keyed by Text principal IDs into a new map keyed by Principal, preserving existing selections and other stable data.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-9",
+      "title": "Internet Identity authentication integration",
+      "synonyms": [
+        "AuthClient",
+        "InternetIdentityProvider"
+      ],
+      "description": "Frontend provides an InternetIdentityProvider wrapping AuthClient, login/logout controls, persistent identity loading on startup, and 30-day max delegation TTL configuration. Identity state is used to create authenticated canister actors.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-10",
+      "title": "Identity-aware canister actor lifecycle and query invalidation",
+      "synonyms": [
+        "useActor",
+        "actor recreation"
+      ],
+      "description": "Frontend hook creates an anonymous or authenticated actor based on identity. On authenticated actor creation it calls initializeAccessControl. When the actor changes, it invalidates and refetches dependent React Query caches.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-11",
+      "title": "Robust React Query data hooks with exponential backoff",
+      "synonyms": [
+        "useQueries",
+        "temporary error detection"
+      ],
+      "description": "Frontend provides reusable hooks for all backend reads/mutations (stored currencies, all stored data, per-currency data, date-range K-line data, coin supply, all coin supplies, self-selected, admin users list). Includes 10-retry progressive exponential backoff and heuristics to classify canister-restart/network errors, plus placeholderData to avoid UI flicker.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-12",
+      "title": "Canister health monitoring and user-friendly error UX",
+      "synonyms": [
+        "CanisterStatusIndicator",
+        "CanisterErrorDisplay"
+      ],
+      "description": "Frontend displays a non-intrusive status indicator when the canister appears stopped/restarting and a full-screen error display for permanent failures (with canister ID lookup/copy and retry controls).",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-13",
+      "title": "Main dashboard with currency selection, sorting by gain, and auto-compare",
+      "synonyms": [
+        "App.tsx dashboard",
+        "yield comparison controls"
+      ],
+      "description": "Main page auto-loads all stored currencies, computes gain over the selected date range, and auto-populates the selected list sorted by gain. Supports manual add/remove, fill-from-backend, quick compare with BTC/ETH, manual comparison start, and auto-compare rotation every 8 seconds through non-BTC/ETH currencies (sorted by gain). Includes language toggle (ZH/EN) and Internet Identity login/logout.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-14",
+      "title": "Yield/return comparison charting",
+      "synonyms": [
+        "YieldComparisonChart",
+        "ReturnRateChart",
+        "AllKLineChart"
+      ],
+      "description": "Frontend renders multiple chart types using Recharts: yield comparison across currencies, return rate comparison over a date range, and an all-currencies return-rate visualization. Includes keyboard navigation (left/right) for cycling comparison currency, draggable custom tooltip, and optional average lines.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-15",
+      "title": "All selected currencies K-line return view with date filtering",
+      "synonyms": [
+        "AllKLinesPage"
+      ],
+      "description": "Full-screen page renders selected currencies’ return rates over a date range (default 2025-04-08 to today), with custom sorted tooltip, refresh control, and distinct color assignment.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-16",
+      "title": "Gain ranking and period max-gain ranking pages with drill-down comparison",
+      "synonyms": [
+        "GainRankingPage",
+        "PeriodMaxGainRankingPage",
+        "CurrencyDetailComparisonPage",
+        "PeriodMaxGainDetailPage"
+      ],
+      "description": "Frontend provides ranking pages that compute gains from stored K-line data for arbitrary date ranges, plus multiple fixed-period variants. Users can click a currency to view a detailed comparison chart vs BTC and ETH, with draggable tooltip and background refresh indicators.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-17",
+      "title": "Today and 7-day gain ranking pages",
+      "synonyms": [
+        "TodayGainRankingPage",
+        "SevenDayGainRankingPage"
+      ],
+      "description": "Frontend computes and displays gain rankings from yesterday->today and from 7 days ago->today using stored daily close prices, with list + bar chart visualization and drill-down to comparison charts.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-18",
+      "title": "Market cap rankings (all coins and stock-only subset) with self-selection toggles",
+      "synonyms": [
+        "MarketCapRankingPage",
+        "StockMarketCapRankingPage"
+      ],
+      "description": "Frontend computes circulating/total market caps from latest price data and backend supply metadata. Provides an all-coins market cap ranking (bulk supply fetch) and a stock-only ranking (predefined ticker allowlist, per-coin supply fetch for rows and chart). Both integrate star toggles tied to the self-selected list.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-19",
+      "title": "Self-selected list page with market-cap and today-gain sorting",
+      "synonyms": [
+        "SelfSelectedListPage",
+        "watchlist management"
+      ],
+      "description": "Authenticated users can view/add/remove self-selected coins, see latest price, circulating supply, circulating market cap, and computed today gain, and sort by market cap or today gain. Supply is fetched per coin from getCoinSupply.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-20",
+      "title": "Data management UI (fetch preview + delete stored currency data)",
+      "synonyms": [
+        "DataManagementScreen"
+      ],
+      "description": "Frontend screen can batch-fetch daily candles from Binance or Bitget over a date range (with batching and mild rate-limit delay), preview fetched close prices, show stored currency counts, and delete stored currency data via admin-only backend mutation.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-21",
+      "title": "DCA investment statistics page (client-side calculations)",
+      "synonyms": [
+        "InvestmentPage",
+        "定投"
+      ],
+      "description": "Frontend computes DCA stats (daily $1000) for ETH/BTC/QQQ from 2022-12-19 onward using backend K-line data: cumulative coins, total invested, current value, total return, and annualized return, with detailed daily tables and validation.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-22",
+      "title": "Donation flow via Oisy wallet (ICP)",
+      "synonyms": [
+        "DonationSection"
+      ],
+      "description": "Reusable donation component opens Oisy wallet, copies recipient ICP address to clipboard, shows instructions, and provides UX feedback via toast notifications.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-23",
+      "title": "Theme switching and design system",
+      "synonyms": [
+        "ThemeSwitcher",
+        "Tailwind OKLCH tokens",
+        "3D buttons"
+      ],
+      "description": "Supports light/dark theme (class-based) with persistence in localStorage and system preference detection. Tailwind config and CSS define OKLCH design tokens, chart dark theme utilities, custom scrollbars, and 3D button interactions.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-24",
+      "title": "URL parameter and secret handling utilities",
+      "synonyms": [
+        "urlParams",
+        "hash secret extraction"
+      ],
+      "description": "Utility helpers parse query/hash parameters, persist values in sessionStorage, and securely extract secrets from hash fragments with automatic URL cleanup to reduce leakage risk.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-an-automatic-client-side-redirect-when-the-app-s-main-page-loads-on-initial-mount-of-the-main-page-app-immediately-navigate-the-browser-to-https-tr7r6-xyaaa-aaaau-ac3ga-cai-icp0-io-while-keeping-the-existing-main-page-code-intact-do-not-delete-current-main-page-ui-logic-the-redirect-must-avoid-infinite-loops-by-not-redirecting-if-the-current-location-is-already-the-target-url-including-when-hosted-on-that-same-origin",
+      "title": "Implement an automatic client-side redirect when the app’s main page loads: on initial mount of the main page (App), immediately navigate the browser to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ while keeping the existing main page code intact (do not delete current main page UI/logic). The redirect must avoid infinite loops by not redirecting if the current location is already the target URL (including when hosted on that same origin).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Keep the existing main page code, but automatically redirect to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ when the main page is opened.",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "MYK",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

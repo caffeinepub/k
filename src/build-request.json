@@ -1,0 +1,38 @@
+{
+  "kind": "build_request",
+  "title": "Auto-redirect from main page to external URL without removing existing code",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement an automatic client-side redirect when the app’s main page loads: on initial mount of the main page (App), immediately navigate the browser to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ while keeping the existing main page code intact (do not delete current main page UI/logic). The redirect must avoid infinite loops by not redirecting if the current location is already the target URL (including when hosted on that same origin).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-5",
+          "msg-7"
+        ],
+        "quotes": [
+          "现在的主页面代码不删，打开主页面后自动跳转到 https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When the app is opened on the main page, the browser navigates to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ automatically without user interaction.",
+        "The existing main page code (current App.tsx content/UI logic) remains in the codebase and is not removed; the redirect is implemented as an additive change (e.g., a mount effect/guard).",
+        "If the app is already running at https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ (same origin), no repeated redirect loop occurs (no rapid reloads)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Frontend immutable paths must not be edited: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui/*.",
+    "Do not delete or substantially remove the existing main page implementation; only add redirect logic with a safe guard against redirect loops."
+  ],
+  "nonGoals": [
+    "Do not implement backend changes for this request.",
+    "Do not redesign or refactor the main page UI/feature set beyond what is required to add the redirect."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

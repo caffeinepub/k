@@ -1,0 +1,25 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-implement-an-automatic-client-side-redirect-when-the-app-s-main-page-loads-on-initial-mount-of-the-main-page-app-immediately-navigate-the-browser-to-https-tr7r6-xyaaa-aaaau-ac3ga-cai-icp0-io-while-keeping-the-existing-main-page-code-intact-do-not-delete-current-main-page-ui-logic-the-redirect-must-avoid-infinite-loops-by-not-redirecting-if-the-current-location-is-already-the-target-url-including-when-hosted-on-that-same-origin",
+      "featureTitle": "Implement an automatic client-side redirect when the app’s main page loads: on initial mount of the main page (App), immediately navigate the browser to https://tr7r6-xyaaa-aaaau-ac3ga-cai.icp0.io/ while keeping the existing main page code intact (do not delete current main page UI/logic). The redirect must avoid infinite loops by not redirecting if the current location is already the target URL (including when hosted on that same origin).",
+      "files": [
+        "frontend/src/App.tsx"
+      ],
+      "components": [
+        "http-outcalls@1.1.1",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "authorization@1.0.1",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

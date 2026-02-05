@@ -1,0 +1,52 @@
+type KLineData = record {close: nat;};
+type InvestmentStats = 
+ record {
+   annualizedReturnRate: float64;
+   currentValue: float64;
+   dailyInvestments: vec DailyInvestment;
+   returnRate: float64;
+   totalInvested: float64;
+ };
+type DailyInvestment = 
+ record {
+   closePrice: float64;
+   coinsPurchased: float64;
+   cumulativeCoins: float64;
+   date: nat;
+ };
+service : {
+  deleteCurrencyData: (currency: text) -> (bool);
+  getAllInvestmentStats: () -> (vec record {
+                                      text;
+                                      InvestmentStats;
+                                    });
+  getAllInvestmentStatsFrom20221219: () ->
+   (vec record {
+          text;
+          InvestmentStats;
+        });
+  getCurrencyData: (currency: text) -> (vec record {
+                                              nat;
+                                              KLineData;
+                                            }) query;
+  getCurrentTimestamp: () -> (int) query;
+  getInvestmentStats: (currency: text) -> (InvestmentStats) query;
+  getInvestmentStatsFrom20221219: (currency: text) -> (InvestmentStats) query;
+  getKLineData: (currency: text, startDate: nat, endDate: nat) ->
+   (vec record {
+          nat;
+          KLineData;
+        }) query;
+  getStoredCurrencies: () ->
+   (vec record {
+          text;
+          vec record {
+                nat;
+                KLineData;
+              };
+        }) query;
+  storeKLineData: (currency: text, data: vec record {
+                                               nat;
+                                               KLineData;
+                                             }) -> ();
+}

@@ -1,0 +1,259 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: oklch(98% 0.01 106);
+    --foreground: oklch(15% 0.02 106);
+    --card: oklch(100% 0 0);
+    --card-foreground: oklch(15% 0.02 106);
+    --popover: oklch(100% 0 0);
+    --popover-foreground: oklch(15% 0.02 106);
+    --primary: oklch(47% 0.15 258);
+    --primary-foreground: oklch(98% 0.01 106);
+    --secondary: oklch(96% 0.01 106);
+    --secondary-foreground: oklch(15% 0.02 106);
+    --muted: oklch(96% 0.01 106);
+    --muted-foreground: oklch(45% 0.02 106);
+    --accent: oklch(96% 0.01 106);
+    --accent-foreground: oklch(15% 0.02 106);
+    --destructive: oklch(58% 0.15 27);
+    --destructive-foreground: oklch(98% 0.01 106);
+    --border: oklch(90% 0.01 106);
+    --input: oklch(90% 0.01 106);
+    --ring: oklch(47% 0.15 258);
+    --chart-1: oklch(62% 0.15 258);
+    --chart-2: oklch(72% 0.15 27);
+    --chart-3: oklch(68% 0.15 142);
+    --chart-4: oklch(65% 0.15 346);
+    --chart-5: oklch(70% 0.15 280);
+    --radius: 0.5rem;
+    
+    /* Custom scrollbar colors for light mode - Blue theme */
+    --scrollbar-track: oklch(85% 0.08 250);
+    --scrollbar-thumb: oklch(55% 0.15 250);
+    --scrollbar-thumb-hover: oklch(45% 0.18 250);
+
+    /* Chart dark theme colors matching rgb(30, 30, 80) */
+    --chart-dark: rgb(30, 30, 80);
+    --chart-card: rgba(40, 40, 100, 0.8);
+    --chart-border: rgba(100, 100, 150, 0.3);
+    --chart-input: rgba(50, 50, 110, 0.8);
+    --chart-muted: rgba(50, 50, 110, 0.5);
+    --chart-hover: rgba(60, 60, 120, 0.6);
+  }
+
+  .dark {
+    --background: oklch(15% 0.02 106);
+    --foreground: oklch(98% 0.01 106);
+    --card: oklch(18% 0.02 106);
+    --card-foreground: oklch(98% 0.01 106);
+    --popover: oklch(18% 0.02 106);
+    --popover-foreground: oklch(98% 0.01 106);
+    --primary: oklch(70% 0.15 258);
+    --primary-foreground: oklch(15% 0.02 106);
+    --secondary: oklch(25% 0.02 106);
+    --secondary-foreground: oklch(98% 0.01 106);
+    --muted: oklch(25% 0.02 106);
+    --muted-foreground: oklch(65% 0.02 106);
+    --accent: oklch(25% 0.02 106);
+    --accent-foreground: oklch(98% 0.01 106);
+    --destructive: oklch(62% 0.15 27);
+    --destructive-foreground: oklch(98% 0.01 106);
+    --border: oklch(25% 0.02 106);
+    --input: oklch(25% 0.02 106);
+    --ring: oklch(70% 0.15 258);
+    --chart-1: oklch(70% 0.15 258);
+    --chart-2: oklch(75% 0.15 27);
+    --chart-3: oklch(72% 0.15 142);
+    --chart-4: oklch(68% 0.15 346);
+    --chart-5: oklch(73% 0.15 280);
+    
+    /* Custom scrollbar colors for dark mode - Blue theme */
+    --scrollbar-track: oklch(30% 0.08 250);
+    --scrollbar-thumb: oklch(50% 0.15 250);
+    --scrollbar-thumb-hover: oklch(60% 0.18 250);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  
+  html, body {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  /* Custom Scrollbar Styling - Clearly Visible Blue Color */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  *::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 7px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 7px;
+    border: 2px solid var(--scrollbar-track);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  /* Ensure ScrollArea components have visible blue scrollbars */
+  [data-radix-scroll-area-viewport] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  [data-radix-scroll-area-viewport]::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  [data-radix-scroll-area-viewport]::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 7px;
+  }
+
+  [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 7px;
+    border: 2px solid var(--scrollbar-track);
+  }
+
+  [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Smooth notification animations */
+  .notification-enter {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  
+  .notification-enter-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: all 0.5s ease-in-out;
+  }
+  
+  .notification-exit {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  
+  .notification-exit-active {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+    transition: all 0.5s ease-in-out;
+  }
+
+  /* 3D Button Styles */
+  .btn-3d {
+    @apply relative transform transition-all duration-150 ease-in-out;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  .btn-3d:hover {
+    @apply -translate-y-0.5;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15), 0 3px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-3d:active {
+    @apply translate-y-0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  .btn-3d-secondary {
+    @apply bg-secondary text-secondary-foreground;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  .btn-3d-secondary:hover {
+    @apply bg-secondary/80 -translate-y-0.5;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15), 0 3px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-3d-destructive {
+    @apply bg-destructive text-destructive-foreground;
+    box-shadow: 0 4px 8px rgba(239, 68, 68, 0.2), 0 2px 4px rgba(239, 68, 68, 0.1);
+  }
+
+  .btn-3d-destructive:hover {
+    @apply bg-destructive/90 -translate-y-0.5;
+    box-shadow: 0 6px 12px rgba(239, 68, 68, 0.3), 0 3px 6px rgba(239, 68, 68, 0.15);
+  }
+
+  .btn-3d-ghost {
+    @apply bg-transparent;
+    box-shadow: none;
+  }
+
+  .btn-3d-ghost:hover {
+    @apply bg-accent -translate-y-0.5;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  .btn-3d-ghost:active {
+    @apply translate-y-0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  /* Chart dark theme utilities */
+  .bg-chart-dark {
+    background-color: var(--chart-dark);
+  }
+
+  .bg-chart-card {
+    background-color: var(--chart-card);
+  }
+
+  .border-chart-border {
+    border-color: var(--chart-border);
+  }
+
+  .bg-chart-input {
+    background-color: var(--chart-input);
+  }
+
+  .bg-chart-muted {
+    background-color: var(--chart-muted);
+  }
+
+  .bg-chart-hover {
+    background-color: var(--chart-hover);
+  }
+}

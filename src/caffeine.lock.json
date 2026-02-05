@@ -1,0 +1,19 @@
+{
+  "templates": {
+    "declaration_generator": "blob-10",
+    "build_template": "1.0.0"
+  },
+  "components": {
+    "http-outcalls": "1.1.1",
+    "core-infrastructure": "1.0.2",
+    "shadcn-ui": "1.0.0",
+    "build-template-react": "1.0.0",
+    "initial-app": "1.0.0",
+    "authorization": "1.0.1",
+    "github-export-icp-cli": "1.0.0"
+  },
+  "aiCoreVersion": "0.19.4",
+  "failedMigrationVersion": "0.11.5",
+  "motokoVersion": "0.16.3-caffeine-4",
+  "tags": []
+}
